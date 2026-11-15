@@ -1,7 +1,7 @@
 {
-  "name": "Fika Kablo",
-  "short_name": "Fika",
-  "description": "Fika Kablo şirket uygulamalarına tek ekrandan erişim",
+  "name": "Fika ERP",
+  "short_name": "Fika ERP",
+  "description": "Fika ERP – Fika Kablo şirket uygulamaları",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",
