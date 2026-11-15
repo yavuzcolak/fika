@@ -252,6 +252,12 @@ const H = {
   sil(k){ try{ localStorage.removeItem(k); }catch(e){} },
   json(k,v){ try{ return JSON.parse(H.al(k)) ?? v; }catch(e){ return v; } }
 };
+// Oturum yalnızca bu açılış boyunca tutulur: program kapanınca silinir, şifre tekrar sorulur.
+const O = {
+  al(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } },
+  yaz(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} },
+  sil(k){ try{ sessionStorage.removeItem(k); }catch(e){} }
+};
 const S = { token:'', kisi:null, uyg:[], acik:[], aktif:null, kapaliGrup:H.json('fm_kapali_gruplar',{}), surukle:null };
 const cerceveler = {};   // kod -> div.cerceve
 const mobil = () => window.matchMedia('(max-width:860px)').matches;
@@ -278,7 +284,11 @@ function girisGoster(mesaj){
   $('uyg').classList.add('gizli');
   $('giris').classList.remove('gizli');
   $('gHata').textContent = mesaj || '';
-  setTimeout(()=>$('gKullanici').focus(), 50);
+  // Son giriş yapan kullanıcının adı hazır gelir, sadece şifre girilir
+  const son = H.al('fm_son_kullanici') || '';
+  if (son && !$('gKullanici').value) $('gKullanici').value = son;
+  $('gSifre').value = '';
+  setTimeout(()=>($('gKullanici').value ? $('gSifre') : $('gKullanici')).focus(), 50);
 }
 
 $('girisForm').addEventListener('submit', async e => {
@@ -287,6 +297,7 @@ $('girisForm').addEventListener('submit', async e => {
   try{
     const v = await api('giris', { kullanici: $('gKullanici').value, sifre: $('gSifre').value });
     $('gSifre').value = '';
+    H.yaz('fm_son_kullanici', $('gKullanici').value.trim());
     oturumKur(v);
   }catch(err){
     $('gHata').textContent = err.message;
@@ -296,7 +307,7 @@ $('girisForm').addEventListener('submit', async e => {
 });
 
 function oturumKur(v){
-  S.token = v.token; H.yaz('fm_token', v.token);
+  S.token = v.token; O.yaz('fm_token', v.token);
   menuyuUygula(v);
   durumYukle();
   $('giris').classList.add('gizli');
@@ -307,7 +318,7 @@ function oturumKur(v){
 function cikis(mesaj){
   Object.keys(cerceveler).forEach(k => { cerceveler[k].remove(); delete cerceveler[k]; });
   S.token=''; S.kisi=null; S.uyg=[]; S.acik=[]; S.aktif=null;
-  H.sil('fm_token'); H.sil('fm_menu');
+  O.sil('fm_token'); O.sil('fm_menu');
   document.body.classList.remove('menu-acik');
   girisGoster(mesaj);
 }
@@ -318,7 +329,7 @@ $('cikisBtn').onclick = () => { if (confirm('Çıkış yapılsın mı?')) cikis(
 function menuyuUygula(v){
   S.kisi = v.kullanici;
   S.uyg = (v.uygulamalar || []).slice().sort((a,b)=>(a.sira||999)-(b.sira||999));
-  H.yaz('fm_menu', JSON.stringify({ kullanici:v.kullanici, uygulamalar:v.uygulamalar }));
+  O.yaz('fm_menu', JSON.stringify({ kullanici:v.kullanici, uygulamalar:v.uygulamalar }));
 }
 
 async function menuyuYenile(){
@@ -336,14 +347,9 @@ async function menuyuYenile(){
 }
 const uygBul = kod => S.uyg.find(u => u.kod === kod);
 
-/* ---------- SEKME DURUMU (kullanıcıya özel hatırlanır) ---------- */
-const durumAnahtar = () => 'fm_durum_' + (S.kisi ? S.kisi.kullanici : '');
-function durumYukle(){
-  const d = H.json(durumAnahtar(), {});
-  S.acik = (d.acik || []).filter(k => uygBul(k));
-  S.aktif = S.acik.includes(d.aktif) ? d.aktif : null;
-}
-function durumKaydet(){ H.yaz(durumAnahtar(), JSON.stringify({ acik:S.acik, aktif:S.aktif })); }
+/* ---------- SEKME DURUMU: hatırlanmaz, her açılış ana sayfadan başlar ---------- */
+function durumYukle(){ S.acik = []; S.aktif = null; }
+function durumKaydet(){ /* bilerek boş: sekmeler kaydedilmez */ }
 
 /* ---------- ÇİZİM ---------- */
 function gruplara(liste){
@@ -577,7 +583,7 @@ $('sifreForm').addEventListener('submit', async e => {
   const b = $('sBtn'); b.disabled = true;
   try{
     const v = await api('sifre', { token:S.token, eski:$('sEski').value, yeni:$('sYeni').value });
-    S.token = v.token; H.yaz('fm_token', v.token);
+    S.token = v.token; O.yaz('fm_token', v.token);
     $('sifrePencere').classList.add('gizli');
     bildir('Şifreniz değiştirildi');
   }catch(err){
@@ -588,16 +594,20 @@ $('sifreForm').addEventListener('submit', async e => {
 
 /* ---------- BAŞLAT ---------- */
 (function(){
-  S.token = H.al('fm_token') || '';
-  const kayitli = H.json('fm_menu', null);
+  // Eski sürümün kalıcı kayıtlarını temizle
+  H.sil('fm_token'); H.sil('fm_menu');
+  try{ Object.keys(localStorage).filter(k => k.indexOf('fm_durum_') === 0).forEach(k => localStorage.removeItem(k)); }catch(e){}
+
+  S.token = O.al('fm_token') || '';
+  let kayitli = null;
+  try{ kayitli = JSON.parse(O.al('fm_menu')); }catch(e){}
   if (S.token && kayitli){
-    menuyuUygula(kayitli);      // hemen aç, arka planda güncelle
+    // Aynı açılışta sayfa yenilendiyse şifre tekrar sorulmaz
+    menuyuUygula(kayitli);
     durumYukle();
     $('uyg').classList.remove('gizli');
     ekraniCiz();
     menuyuYenile();
-  } else if (S.token){
-    menuyuYenile().then(() => { if (S.kisi){ durumYukle(); $('uyg').classList.remove('gizli'); ekraniCiz(); } else girisGoster(); });
   } else {
     girisGoster();
   }
