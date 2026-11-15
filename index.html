@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fika Uygulamalar</title>
+<meta name="theme-color" content="#0F172A">
+<meta name="description" content="Fika Kablo şirket uygulamalarına tek ekrandan erişim">
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+
+<!-- iPhone -->
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fika">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<style>
+  :root{
+    --bg:#0F172A; --bg2:#1E293B; --kart:#1E293B; --kart-h:#273449;
+    --yazi:#F1F5F9; --soluk:#94A3B8; --cizgi:rgba(148,163,184,.15);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--yazi);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  body{min-height:100vh;min-height:100dvh;
+    padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+  .kap{max-width:720px;margin:0 auto}
+
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .selam{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0}
+  .tarih{color:var(--soluk);font-size:14px;margin-top:4px}
+  .yenile{background:var(--bg2);border:1px solid var(--cizgi);color:var(--soluk);
+    width:40px;height:40px;border-radius:12px;display:grid;place-items:center;cursor:pointer;flex:none}
+  .yenile svg{width:18px;height:18px}
+  .yenile.donuyor svg{animation:don 0.8s linear infinite}
+  @keyframes don{to{transform:rotate(360deg)}}
+
+  .ara{position:relative;margin-bottom:20px}
+  .ara input{width:100%;background:var(--bg2);border:1px solid var(--cizgi);color:var(--yazi);
+    font-size:16px;padding:12px 14px 12px 40px;border-radius:14px;outline:none}
+  .ara input:focus{border-color:#3B82F6}
+  .ara svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--soluk)}
+
+  .grup{margin-bottom:22px}
+  .grup h2{font-size:13px;font-weight:600;color:var(--soluk);text-transform:uppercase;
+    letter-spacing:.08em;margin:0 0 10px 4px}
+  .izgara{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media (min-width:560px){.izgara{grid-template-columns:repeat(3,1fr)}}
+
+  a.kart{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:inherit;
+    background:var(--kart);border:1px solid var(--cizgi);border-radius:18px;padding:16px;
+    min-height:128px;position:relative;overflow:hidden;transition:transform .12s, background .12s}
+  a.kart:active{transform:scale(.97);background:var(--kart-h)}
+  @media (hover:hover){a.kart:hover{background:var(--kart-h)}}
+  a.kart::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--renk)}
+  .ikon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:26px;
+    background:color-mix(in srgb, var(--renk) 22%, transparent)}
+  .ad{font-size:16px;font-weight:650;line-height:1.25}
+  .acik{font-size:13px;color:var(--soluk);line-height:1.3;margin-top:2px}
+
+  .bos{color:var(--soluk);text-align:center;padding:40px 0}
+  .durum{color:var(--soluk);font-size:12px;text-align:center;margin-top:8px;min-height:16px}
+
+  .kurulum{display:none;background:linear-gradient(135deg,#1D4ED8,#7C3AED);border-radius:16px;
+    padding:14px 16px;margin-bottom:18px;font-size:14px;line-height:1.45;position:relative}
+  .kurulum.goster{display:block}
+  .kurulum b{display:block;font-size:15px;margin-bottom:4px}
+  .kurulum button.ekle{margin-top:10px;background:#fff;color:#1E3A8A;border:0;border-radius:10px;
+    padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer}
+  .kurulum .kapat{position:absolute;right:8px;top:6px;background:none;border:0;color:#fff;
+    font-size:22px;opacity:.7;cursor:pointer;padding:4px 8px}
+  .paylas{display:inline-block;vertical-align:-3px;width:16px;height:16px}
+</style>
+</head>
+<body>
+<div class="kap">
+  <header>
+    <div>
+      <h1 class="selam" id="selam">Merhaba</h1>
+      <div class="tarih" id="tarih"></div>
+    </div>
+    <button class="yenile" id="yenile" aria-label="Listeyi yenile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    </button>
+  </header>
+
+  <div class="kurulum" id="kurulum">
+    <button class="kapat" id="kurulumKapat" aria-label="Kapat">×</button>
+    <div id="kurulumMetin"></div>
+  </div>
+
+  <div class="ara">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="ara" type="search" placeholder="Uygulama ara" autocomplete="off">
+  </div>
+
+  <main id="liste"></main>
+  <div class="durum" id="durum"></div>
+</div>
+
+<script>
+/* ============ AYARLAR ============ */
+// Uygulama listesinin tutulduğu Google Sheet
+const SHEET_ID  = '1EGSz0H6pp6sfeHe-YG-9u3cmHJiIzrangPfBHH7pY1Y';
+const SEKME     = 'UYGULAMALAR';
+// Grupların ekrandaki sırası (listede olmayan gruplar en sona eklenir)
+const GRUP_SIRASI = ['Finans', 'Araç', 'Personel'];
+
+// Sheet'e ulaşılamazsa kullanılacak yedek liste
+const YEDEK = [
+  {sira:1, ad:'POS Giriş',          grup:'Finans',   ikon:'💳', renk:'#2563EB', acik:'POS tahsilatlarını gir',
+   url:'https://script.google.com/macros/s/AKfycbytTuuekISFOuTZJHEhA1viBlb8KQzM3335cNYUdc_EpupgmlOSHGSQAPaNNYORFKwr/exec'},
+  {sira:2, ad:'Gelen Ödeme',        grup:'Finans',   ikon:'💰', renk:'#16A34A', acik:'Gelen ödemeleri kaydet',
+   url:'https://script.google.com/macros/s/AKfycbxl9jt132u3SiU6SGriBIR4kcm4iEXLxk2BLN98FhAbwUe2N7jlQTj212O2k8Nclg6lcg/exec'},
+  {sira:3, ad:'Kredi Kartı Giriş',  grup:'Finans',   ikon:'🧾', renk:'#9333EA', acik:'Kredi kartı ekstresi işle',
+   url:'https://script.google.com/macros/s/AKfycbxU6Ne_cPv43MJmUIAahiZCMeQjXc5OAAod-pw4NNq_ABZy5XVLNERQ2TMGgR24iRl9/exec'},
+  {sira:4, ad:'Akaryakıt Giriş',    grup:'Araç',     ikon:'⛽', renk:'#EA580C', acik:'Yakıt alımı gir',
+   url:'https://script.google.com/macros/s/AKfycbyLRK4eYJQXEOq3KzE_NRHQKv8DuC3kSQpNkzSCMIr9vU-0N0OFSIa2NDr935qlsDis/exec'},
+  {sira:5, ad:'Personel',           grup:'Personel', ikon:'👥', renk:'#0891B2', acik:'Personel işlemleri',
+   url:'https://script.google.com/macros/s/AKfycbz-3mddDGmbCO4ZyOGqLyna15zeNldQLrbbeYnh0uRLDJ668GHAQapX2HYT1QdB_yDT/exec'}
+];
+/* ================================= */
+
+const ONBELLEK_ANAHTAR = 'fika_uygulamalar_liste';
+let uygulamalar = [];
+
+function hafizaOku(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function hafizaYaz(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+// --- Selamlama ---
+(function(){
+  const s = new Date().getHours();
+  const metin = s<6 ? 'İyi geceler' : s<12 ? 'Günaydın' : s<18 ? 'İyi günler' : 'İyi akşamlar';
+  document.getElementById('selam').textContent = metin;
+  document.getElementById('tarih').textContent =
+    new Date().toLocaleDateString('tr-TR',{weekday:'long', day:'numeric', month:'long'});
+})();
+
+// --- CSV ayrıştırıcı (tırnaklı alanları destekler) ---
+function csvAyristir(metin){
+  const satirlar=[]; let satir=[], alan='', tirnak=false;
+  for(let i=0;i<metin.length;i++){
+    const c=metin[i];
+    if(tirnak){
+      if(c==='"'){ if(metin[i+1]==='"'){alan+='"';i++;} else tirnak=false; }
+      else alan+=c;
+    } else if(c==='"') tirnak=true;
+    else if(c===','){ satir.push(alan); alan=''; }
+    else if(c==='\n'){ satir.push(alan); satirlar.push(satir); satir=[]; alan=''; }
+    else if(c!=='\r') alan+=c;
+  }
+  if(alan!=='' || satir.length){ satir.push(alan); satirlar.push(satir); }
+  return satirlar;
+}
+
+function kucuk(s){ return (s||'').toLocaleLowerCase('tr-TR').trim(); }
+
+function satirlariDonustur(satirlar){
+  if(!satirlar.length) return [];
+  const bas = satirlar[0].map(kucuk);
+  const sut = ad => bas.indexOf(ad);
+  const iS=sut('sıra'), iA=sut('ad'), iG=sut('grup'), iI=sut('ikon'), iR=sut('renk'),
+        iU=sut('url'), iAk=sut('aktif'), iAc=sut('açıklama');
+  if(iA<0 || iU<0) throw new Error('Başlıklar bulunamadı');
+  return satirlar.slice(1).map(r=>({
+    sira: parseFloat(r[iS]) || 999,
+    ad:   (r[iA]||'').trim(),
+    grup: (r[iG]||'').trim() || 'Diğer',
+    ikon: (r[iI]||'').trim() || '📱',
+    renk: (r[iR]||'').trim() || '#3B82F6',
+    url:  (r[iU]||'').trim(),
+    aktif: iAk<0 ? true : ['true','doğru','evet','1','x','✓'].includes(kucuk(r[iAk])),
+    acik: iAc<0 ? '' : (r[iAc]||'').trim()
+  })).filter(u => u.ad && /^https:\/\//.test(u.url) && u.aktif);
+}
+
+// --- Ekrana çiz ---
+function kacis(s){ return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function ciz(){
+  const q = kucuk(document.getElementById('ara').value);
+  const liste = uygulamalar
+    .filter(u => !q || kucuk(u.ad).includes(q) || kucuk(u.acik).includes(q) || kucuk(u.grup).includes(q))
+    .sort((a,b)=>a.sira-b.sira);
+
+  const gruplar = {};
+  liste.forEach(u => (gruplar[u.grup] = gruplar[u.grup] || []).push(u));
+  const sirali = Object.keys(gruplar).sort((a,b)=>{
+    const x=GRUP_SIRASI.indexOf(a), y=GRUP_SIRASI.indexOf(b);
+    return (x<0?99:x)-(y<0?99:y);
+  });
+
+  const el = document.getElementById('liste');
+  if(!liste.length){ el.innerHTML = '<div class="bos">Uygulama bulunamadı</div>'; return; }
+  el.innerHTML = sirali.map(g => `
+    <section class="grup">
+      <h2>${kacis(g)}</h2>
+      <div class="izgara">
+        ${gruplar[g].map(u => `
+          <a class="kart" href="${kacis(u.url)}" target="_blank" rel="noopener" style="--renk:${kacis(u.renk)}">
+            <div class="ikon">${kacis(u.ikon)}</div>
+            <div>
+              <div class="ad">${kacis(u.ad)}</div>
+              ${u.acik ? `<div class="acik">${kacis(u.acik)}</div>` : ''}
+            </div>
+          </a>`).join('')}
+      </div>
+    </section>`).join('');
+}
+
+// --- Listeyi Sheet'ten çek ---
+async function listeyiGetir(){
+  const btn = document.getElementById('yenile'), durum = document.getElementById('durum');
+  btn.classList.add('donuyor');
+  try{
+    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(SEKME)}&t=${Date.now()}`;
+    const res = await fetch(url, {cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const metin = await res.text();
+    if(metin.trim().startsWith('<')) throw new Error('Sheet herkese açık değil');
+    const yeni = satirlariDonustur(csvAyristir(metin));
+    if(!yeni.length) throw new Error('Liste boş');
+    uygulamalar = yeni;
+    hafizaYaz(ONBELLEK_ANAHTAR, JSON.stringify(yeni));
+    durum.textContent = '';
+    ciz();
+  }catch(e){
+    durum.textContent = 'Liste güncellenemedi, kayıtlı liste gösteriliyor.';
+    console.warn('Liste alınamadı:', e);
+  }finally{
+    btn.classList.remove('donuyor');
+  }
+}
+
+// --- Kurulum ipucu (Android: buton, iPhone: talimat) ---
+function kurulumIpucu(){
+  const kurulu = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if(kurulu || hafizaOku('fika_kurulum_kapat')) return;
+  const kutu = document.getElementById('kurulum'), metin = document.getElementById('kurulumMetin');
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+              (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  if(ios){
+    metin.innerHTML = `<b>Ana ekrana ekle</b>Safari'de alttaki
+      <svg class="paylas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+      <b style="display:inline">Paylaş</b> düğmesine dokun, sonra <b style="display:inline">Ana Ekrana Ekle</b>'yi seç.`;
+    kutu.classList.add('goster');
+  }
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    metin.innerHTML = `<b>Ana ekrana ekle</b>Fika'yı telefonuna uygulama olarak kur, tek dokunuşla aç.
+      <br><button class="ekle" id="ekleBtn">Yükle</button>`;
+    kutu.classList.add('goster');
+    document.getElementById('ekleBtn').onclick = async () => {
+      e.prompt();
+      await e.userChoice;
+      kutu.classList.remove('goster');
+    };
+  });
+  document.getElementById('kurulumKapat').onclick = () => {
+    kutu.classList.remove('goster');
+    hafizaYaz('fika_kurulum_kapat','1');
+  };
+}
+
+// --- Başlat ---
+(function(){
+  const kayitli = hafizaOku(ONBELLEK_ANAHTAR);
+  try{ uygulamalar = kayitli ? JSON.parse(kayitli) : YEDEK; }catch(e){ uygulamalar = YEDEK; }
+  ciz();
+  listeyiGetir();
+  kurulumIpucu();
+  document.getElementById('ara').addEventListener('input', ciz);
+  document.getElementById('yenile').addEventListener('click', listeyiGetir);
+  // Uygulamaya geri dönüldüğünde listeyi tazele
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible') listeyiGetir(); });
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
