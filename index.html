@@ -1,17 +1,19 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fika ERP</title>
-<meta name="theme-color" content="#0F172A">
+<meta name="theme-color" content="#f4f2ee">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fika ERP">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <style>
   :root{
@@ -154,6 +156,136 @@
   #bildirim{position:fixed;left:50%;bottom:calc(20px + var(--alt));transform:translateX(-50%) translateY(20px);background:#0F172A;color:#fff;
     padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;transition:all .2s;pointer-events:none;z-index:60;max-width:90vw}
   #bildirim.goster{opacity:1;transform:translateX(-50%)}
+</style>
+<style>
+/* ==================================================================
+   FİKA TEMA 1.0 — ortak tasarım dili (26.11.2026)
+   Bütün modüllerde AYNI blok. Değiştirmeyin; değişiklik gerekirse
+   bu dosya güncellenir ve bütün modüllere yeniden kopyalanır.
+   Modül kendi rengini aşağıdaki "MODÜL UYUMU" bloğunda --fk-ana ile seçer.
+   ================================================================== */
+:root{
+  --fk-zemin:#f4f2ee; --fk-kart:#ffffff; --fk-girinti:#eae6df;
+  --fk-cizgi:#dcd6cc; --fk-cizgi-koyu:#8f877b;
+  --fk-yazi:#1f1b16; --fk-soluk:#625a50; --fk-silik:#8f877b; --fk-beyaz:#ffffff;
+  --fk-marka:#e08a2c; --fk-marka-yazi:#9a520f; --fk-marka-acik:#fbebda;
+  --fk-basari:#1e7a3c; --fk-basari-acik:#e3f3e8;
+  --fk-uyari:#9a5b00;  --fk-uyari-acik:#fbf0d9;
+  --fk-hata:#b42318;   --fk-hata-acik:#fce8e6;
+
+  --fk-m-mavi:#1e4e8c;     --fk-m-mavi-acik:#e6eef8;
+  --fk-m-lacivert:#1e3a5f; --fk-m-lacivert-acik:#e5eaf1;
+  --fk-m-petrol:#0b6e8a;   --fk-m-petrol-acik:#e0f1f5;
+  --fk-m-yesil:#0f5c4d;    --fk-m-yesil-acik:#e1f0eb;
+  --fk-m-turuncu:#c2410c;  --fk-m-turuncu-acik:#fce9df;
+  --fk-m-bakir:#8b5e34;    --fk-m-bakir-acik:#f3eadf;
+  --fk-m-hardal:#8a5a00;   --fk-m-hardal-acik:#f6edd6;
+  --fk-m-bordo:#9b2c55;    --fk-m-bordo-acik:#f7e4eb;
+
+  --fk-ana:var(--fk-m-mavi); --fk-ana-acik:var(--fk-m-mavi-acik);
+
+  --fk-r-sm:6px; --fk-r-md:10px; --fk-r-lg:14px; --fk-r-xl:20px;
+  --fk-golge-1:0 1px 2px rgba(31,27,22,.06),0 1px 1px rgba(31,27,22,.04);
+  --fk-golge-sekme:0 1px 3px rgba(31,27,22,.12);
+  --fk-golge-2:0 8px 24px rgba(31,27,22,.16);
+  --fk-perde:rgba(31,27,22,.42);
+  --fk-egri:cubic-bezier(.2,.8,.2,1);
+  --fk-font:"Lato","Segoe UI",Roboto,system-ui,sans-serif;
+}
+html,body{background:var(--fk-zemin);color:var(--fk-yazi);font-family:var(--fk-font);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
+button{transition:transform 80ms ease-out,background-color .12s ease-out,color .12s ease-out,border-color .12s ease-out}
+button:active:not(:disabled){transform:scale(.97)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--fk-ana)!important;box-shadow:0 0 0 3px var(--fk-ana-acik)}
+:focus-visible{outline:2px solid var(--fk-ana);outline-offset:2px}
+::placeholder{color:var(--fk-silik)}
+
+/* Sekme değişince içerik 8 px yukarıdan soluklaşarak gelir; seçili sekme çizgisi açılır */
+@keyframes fk-belir{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fk-cizgi{from{transform:scaleX(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes fk-don{to{transform:rotate(360deg)}}
+
+/* Standart ölçüler (modül uyumu blokları bunlara göre yazıldı):
+   renkli başlık 56 px · modül sekme çubuğu 44 px, seçili sekmede 3 px çizgi
+   düğme/alan 44 px · köşe 10 (düğme, alan) / 14 (kart) / 20 (alt sayfa)
+   yazı Lato: başlık 20 kalın · gövde 15 · etiket 13 kalın */
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
+}
+/* ==================== FİKA TEMA 1.0 SONU ==================== */
+
+/* ===== KABUK UYUMU — Fika ERP (nötr + Fika turuncusu) ===== */
+:root{
+  --fk-ana:var(--fk-yazi); --fk-ana-acik:var(--fk-girinti);
+  --yan:var(--fk-kart); --yan2:var(--fk-girinti); --yan3:var(--fk-girinti); --yan-yazi:var(--fk-yazi); --yan-soluk:var(--fk-soluk);
+  --vurgu:var(--fk-yazi);
+  --bar:var(--fk-girinti); --sekme:transparent; --sekme-yazi:var(--fk-soluk); --sekme-aktif:var(--fk-kart);
+  --icerik:var(--fk-zemin); --yazi:var(--fk-yazi); --soluk:var(--fk-soluk); --kart:var(--fk-kart); --cizgi:var(--fk-cizgi);
+}
+html,body{background:var(--fk-zemin)}
+/* Giriş */
+#giris{background:var(--fk-zemin);border-top:3px solid var(--fk-marka)}
+.giris-kart{border:1px solid var(--fk-cizgi);box-shadow:var(--fk-golge-1);color:var(--fk-yazi)}
+.giris-kart h1{font-size:26px;font-weight:900;letter-spacing:-.02em}
+.giris-kart .firma{color:var(--fk-soluk)}
+.giris-kart p.alt{color:var(--fk-soluk)}
+.giris-kart label{color:var(--fk-soluk);font-weight:700}
+.giris-kart input{border-color:var(--fk-cizgi-koyu);border-radius:var(--fk-r-md);min-height:44px}
+.btn-ana{background:var(--fk-yazi);border-radius:var(--fk-r-md);min-height:48px}
+.btn-ikinci{border-color:var(--fk-cizgi-koyu);border-radius:var(--fk-r-md);color:var(--fk-yazi);font-weight:700}
+.hata{color:var(--fk-hata)}
+/* Çalışma alanı: en üstte 3 px turuncu çizgi */
+#uyg{border-top:3px solid var(--fk-marka)}
+aside{background:var(--fk-kart);color:var(--fk-yazi);border-right:1px solid var(--fk-cizgi);width:248px}
+body.menu-kapali aside{margin-left:-248px}
+.marka{color:var(--fk-yazi)}
+.marka b{font-size:20px;font-weight:900;letter-spacing:-.02em}
+.menu-ara input{background:var(--fk-girinti);color:var(--fk-yazi);border-radius:var(--fk-r-md);min-height:36px}
+.menu-ara input:focus{border-color:var(--fk-cizgi-koyu);box-shadow:none}
+.grup-bas{color:var(--fk-soluk);font-size:12px;letter-spacing:.04em}
+.m-oge{color:var(--fk-yazi);font-weight:700;font-size:14px;min-height:40px;border-radius:var(--fk-r-md)}
+.m-oge:hover{background:var(--fk-zemin)}
+.m-oge.aktif{background:var(--fk-girinti);color:var(--fk-yazi)}
+.m-ikon{width:28px;height:28px;border-radius:var(--fk-r-sm);background:color-mix(in srgb,var(--renk) 14%,#fff)}
+.m-oge.aktif .m-ikon{background:var(--renk);color:#fff}
+.m-oge.acik .nokta{background:var(--fk-marka);width:7px;height:7px}
+.bos-menu{color:var(--fk-soluk)}
+.kisi{border-top-color:var(--fk-cizgi)}
+.avatar{background:var(--fk-yazi);color:#fff;font-weight:900;font-size:13px}
+.kisi-ad{color:var(--fk-yazi);font-weight:700}
+.kisi-ad small{color:var(--fk-soluk);font-weight:400}
+.ikon-btn{color:var(--fk-soluk);width:40px;height:40px;border-radius:var(--fk-r-md)}
+.ikon-btn:hover{background:var(--fk-zemin);color:var(--fk-yazi)}
+/* Uygulama sekmeleri: gri şerit, seçili sekme önde beyaz kâğıt */
+#bar{background:var(--fk-girinti);min-height:48px;gap:4px}
+.bar-btn{color:var(--fk-soluk);border-radius:var(--fk-r-md);width:40px;height:36px;margin-bottom:6px}
+.bar-btn:hover{background:rgba(255,255,255,.6)}
+.bar-btn.secili{background:var(--fk-kart);color:var(--fk-yazi);box-shadow:var(--fk-golge-sekme)}
+#sekmeler{gap:4px}
+.sekme{height:36px;border-radius:var(--fk-r-md) var(--fk-r-md) 0 0;background:transparent;color:var(--fk-soluk);font-size:13px;font-weight:700}
+.sekme:hover{filter:none;background:rgba(255,255,255,.5)}
+.sekme.aktif{background:var(--fk-kart);color:var(--fk-yazi);box-shadow:var(--fk-golge-sekme)}
+.sekme.aktif::before{height:3px;left:12px;right:12px}
+.sekme .kapat{border-radius:var(--fk-r-sm)}
+.sekme .kapat:hover{background:var(--fk-girinti)}
+.donen{border-color:var(--fk-cizgi);border-top-color:var(--fk-marka)}
+/* Ana sayfa */
+#ana h2{font-size:26px;font-weight:900}
+#ana .tarih{color:var(--fk-soluk)}
+.a-grup h3{color:var(--fk-soluk);letter-spacing:.04em}
+.kart{border-radius:var(--fk-r-lg);box-shadow:var(--fk-golge-1);border-color:var(--fk-cizgi)}
+.kart .k-ikon{border-radius:var(--fk-r-md);background:color-mix(in srgb,var(--renk) 14%,#fff)}
+.kart .k-ad{font-weight:700}
+.kart .k-acik{color:var(--fk-soluk)}
+/* Katmanlar */
+.pencere{background:var(--fk-perde)}
+.pencere .giris-kart{box-shadow:var(--fk-golge-2);animation:fk-belir .2s var(--fk-egri)}
+#bildirim{background:var(--fk-yazi);border-radius:var(--fk-r-md);box-shadow:var(--fk-golge-2)}
+@media (max-width:860px){
+  aside{transition:transform .22s var(--fk-egri);box-shadow:var(--fk-golge-2);border-right:0;padding-top:calc(var(--ust) + 3px)}
+  body.menu-acik #perde{background:var(--fk-perde)}
+}
 </style>
 </head>
 <body>
