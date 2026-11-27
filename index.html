@@ -459,6 +459,16 @@ function cikis(mesaj){
 
 $('cikisBtn').onclick = () => { if (confirm('Çıkış yapılsın mı?')) cikis(); };
 
+/* ---------- KAPANIŞ ONAYI ----------
+   Giriş yapılmışken Fika ERP'nin penceresi/sekmesi kapatılırsa (X, Ctrl+W, Alt+F4)
+   veya sayfa yenilenirse tarayıcı "Siteden ayrılınsın mı?" diye sorar.
+   Soru metnini tarayıcı belirler; giriş ekranındayken sorulmaz. */
+window.addEventListener('beforeunload', e => {
+  if (!S.token) return;
+  e.preventDefault();
+  e.returnValue = '';
+});
+
 /* ---------- MENÜ VERİSİ ---------- */
 function menuyuUygula(v){
   S.kisi = v.kullanici;
