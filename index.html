@@ -286,6 +286,14 @@ body.menu-kapali aside{margin-left:-248px}
   aside{transition:transform .22s var(--fk-egri);box-shadow:var(--fk-golge-2);border-right:0;padding-top:calc(var(--ust) + 3px)}
   body.menu-acik #perde{background:var(--fk-perde)}
 }
+
+/* Fika ERP'nin kendi onay penceresi (tarayıcının confirm kutusu yerine) */
+.onay-kart{max-width:340px}
+.onay-kart h1{font-size:20px;margin:0 0 6px}
+.onay-metin{color:var(--fk-soluk);font-size:15px;margin:0 0 20px;line-height:1.45}
+.onay-dugmeler{display:flex;gap:8px}
+.onay-dugmeler button{flex:1;margin-top:0}
+.onay-dugmeler .btn-ikinci{margin-top:0}
 </style>
 </head>
 <body>
@@ -369,6 +377,17 @@ body.menu-kapali aside{margin-left:-248px}
   </form>
 </div>
 
+<!-- ================= ONAY PENCERESİ ================= -->
+<div class="pencere gizli" id="onayPencere">
+  <div class="giris-kart onay-kart" role="alertdialog" aria-modal="true" aria-labelledby="onayBaslik" aria-describedby="onayMetin">
+    <h1 id="onayBaslik"></h1>
+    <p class="onay-metin" id="onayMetin"></p>
+    <div class="onay-dugmeler">
+      <button class="btn-ikinci" type="button" id="onayHayir">Vazgeç</button>
+      <button class="btn-ana" type="button" id="onayEvet"></button>
+    </div>
+  </div>
+</div>
 <div id="bildirim"></div>
 
 <script>
@@ -457,7 +476,36 @@ function cikis(mesaj){
   girisGoster(mesaj);
 }
 
-$('cikisBtn').onclick = () => { if (confirm('Çıkış yapılsın mı?')) cikis(); };
+/* ---------- ONAY PENCERESİ ----------
+   Tarayıcının confirm() kutusu yerine Fika ERP'nin kendi penceresi:
+   "bu sayfanın ek iletişim kutusu oluşturmasını engelle" seçeneği hiç çıkmaz.
+   Vazgeç = Esc veya pencerenin dışına tıklama. Varsayılan odak Vazgeç'te. */
+function onayIste(baslik, metin, evetYazi){
+  return new Promise(sonuc => {
+    const p = $('onayPencere');
+    $('onayBaslik').textContent = baslik;
+    $('onayMetin').textContent = metin || '';
+    $('onayMetin').classList.toggle('gizli', !metin);
+    $('onayEvet').textContent = evetYazi || 'Tamam';
+    p.classList.remove('gizli');
+    setTimeout(() => $('onayHayir').focus(), 30);
+    const bitir = deger => {
+      p.classList.add('gizli');
+      $('onayEvet').onclick = $('onayHayir').onclick = p.onclick = null;
+      document.removeEventListener('keydown', tus);
+      sonuc(deger);
+    };
+    const tus = e => { if (e.key === 'Escape') { e.preventDefault(); bitir(false); } };
+    $('onayEvet').onclick = () => bitir(true);
+    $('onayHayir').onclick = () => bitir(false);
+    p.onclick = e => { if (e.target === p) bitir(false); };
+    document.addEventListener('keydown', tus);
+  });
+}
+
+$('cikisBtn').onclick = async () => {
+  if (await onayIste('Çıkış yapılsın mı?', 'Açık uygulama sekmeleri kapanacak.', 'Çıkış yap')) cikis();
+};
 
 /* ---------- KAPANIŞ ONAYI ----------
    Giriş yapılmışken Fika ERP'nin penceresi/sekmesi kapatılırsa (X, Ctrl+W, Alt+F4)
