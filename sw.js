@@ -1,6 +1,6 @@
 // Fika Uygulamalar - service worker
 // Bu dosyada bir değişiklik yaptığında SURUM numarasını artır.
-const SURUM = 'fika-v7';
+const SURUM = 'fika-v8';
 const KABUK = [
   './',
   './index.html',
