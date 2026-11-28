@@ -394,8 +394,9 @@ body.menu-kapali aside{margin-left:-248px}
 /* ===================== AYARLAR ===================== */
 // Fika Merkez Apps Script'ini web uygulaması olarak dağıttıktan sonra çıkan /exec adresi:
 const API_URL = 'https://script.google.com/macros/s/AKfycbzWunnYTNokIYHOSROR17nCQhAjUvBDskalW5m8ZMPMMib6pp3oAgITDgB18LJJDYtY/exec';
-// Menüdeki grupların sırası (burada olmayan gruplar sona eklenir)
-const GRUP_SIRASI = ['Finans', 'Araç', 'Personel'];
+// Menüdeki grupların sırası: "00 - UYGULAMALAR" › GRUPLAR sekmesinden gelir (v.gruplar).
+// Sekme yoksa / boşsa bu yedek liste kullanılır. Listede olmayan gruplar sona, alfabetik eklenir.
+const GRUP_SIRASI = ['Finans', 'Satış', 'Araç', 'Personel'];
 /* =================================================== */
 
 const $ = id => document.getElementById(id);
@@ -521,7 +522,8 @@ window.addEventListener('beforeunload', e => {
 function menuyuUygula(v){
   S.kisi = v.kullanici;
   S.uyg = (v.uygulamalar || []).slice().sort((a,b)=>(a.sira||999)-(b.sira||999));
-  O.yaz('fm_menu', JSON.stringify({ kullanici:v.kullanici, uygulamalar:v.uygulamalar }));
+  S.gruplar = Array.isArray(v.gruplar) && v.gruplar.length ? v.gruplar : GRUP_SIRASI;
+  O.yaz('fm_menu', JSON.stringify({ kullanici:v.kullanici, uygulamalar:v.uygulamalar, gruplar:v.gruplar }));
 }
 
 async function menuyuYenile(){
@@ -548,7 +550,8 @@ function gruplara(liste){
   const g = {};
   liste.forEach(u => (g[u.grup||'Diğer'] = g[u.grup||'Diğer'] || []).push(u));
   const adlar = Object.keys(g).sort((a,b)=>{
-    const x=GRUP_SIRASI.indexOf(a), y=GRUP_SIRASI.indexOf(b);
+    const sira = S.gruplar || GRUP_SIRASI;
+    const x=sira.indexOf(a), y=sira.indexOf(b);
     return (x<0?99:x)-(y<0?99:y) || a.localeCompare(b,'tr');
   });
   return adlar.map(ad => ({ ad, liste:g[ad] }));
