@@ -76,7 +76,7 @@
   .m-oge.aktif{background:var(--yan3);color:#fff}
   .m-ikon{width:30px;height:30px;flex:none;border-radius:8px;display:grid;place-items:center;font-size:16px;
     background:color-mix(in srgb,var(--renk) 25%,transparent)}
-  .m-ad{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m-isim{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .nokta{width:6px;height:6px;border-radius:50%;background:transparent;flex:none}
   .m-oge.acik .nokta{background:#22C55E}
   .bos-menu{color:var(--yan-soluk);font-size:13px;padding:16px 8px}
@@ -103,7 +103,7 @@
   .sekme.aktif{background:var(--sekme-aktif);color:var(--yazi)}
   .sekme.aktif::before{content:"";position:absolute;left:10px;right:10px;top:0;height:2px;border-radius:2px;background:var(--renk)}
   .sekme .s-ikon{font-size:15px;flex:none}
-  .sekme .s-ad{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sekme .s-isim{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sekme .kapat{width:24px;height:24px;border:0;border-radius:6px;background:none;display:grid;place-items:center;color:inherit;opacity:.6;flex:none}
   .sekme .kapat:hover{opacity:1;background:rgba(100,116,139,.2)}
   .sekme .kapat svg{width:14px;height:14px}
@@ -130,7 +130,7 @@
   .kart:active{transform:scale(.98)}
   .kart::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--renk)}
   .kart .k-ikon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--renk) 18%,transparent)}
-  .kart .k-ad{font-weight:650;font-size:15px}
+  .kart .k-isim{font-weight:650;font-size:15px}
   .kart .k-acik{font-size:12.5px;color:var(--soluk);margin-top:2px}
   .ana-bos{color:var(--soluk);padding:30px 0}
 
@@ -276,7 +276,7 @@ body.menu-kapali aside{margin-left:-248px}
 .a-grup h3{color:var(--fk-soluk);letter-spacing:.04em}
 .kart{border-radius:var(--fk-r-lg);box-shadow:var(--fk-golge-1);border-color:var(--fk-cizgi)}
 .kart .k-ikon{border-radius:var(--fk-r-md);background:color-mix(in srgb,var(--renk) 14%,#fff)}
-.kart .k-ad{font-weight:700}
+.kart .k-isim{font-weight:700}
 .kart .k-acik{color:var(--fk-soluk)}
 /* Katmanlar */
 .pencere{background:var(--fk-perde)}
@@ -590,7 +590,7 @@ function menuCiz(){
       <div class="grup-ic">${g.liste.map(u => `
         <button class="m-oge ${u.kod===S.aktif?'aktif':''} ${S.acik.includes(u.kod)?'acik':''}" data-kod="${kacis(u.kod)}" title="${kacis(u.acik||u.ad)}">
           <span class="m-ikon" style="--renk:${kacis(u.renk)}">${kacis(u.ikon)}</span>
-          <span class="m-ad">${kacis(u.ad)}</span><span class="nokta"></span>
+          <span class="m-isim">${kacis(u.ad)}</span><span class="nokta"></span>
         </button>`).join('')}
       </div>
     </div>`).join('');
@@ -621,7 +621,7 @@ function anaCiz(){
     <section class="a-grup"><h3>${kacis(g.ad)}</h3><div class="izgara">
       ${g.liste.map(u => `<button class="kart" data-kod="${kacis(u.kod)}" style="--renk:${kacis(u.renk)}">
         <span class="k-ikon">${kacis(u.ikon)}</span>
-        <span><span class="k-ad">${kacis(u.ad)}</span>${u.acik?`<span class="k-acik" style="display:block">${kacis(u.acik)}</span>`:''}</span>
+        <span><span class="k-isim">${kacis(u.ad)}</span>${u.acik?`<span class="k-acik" style="display:block">${kacis(u.acik)}</span>`:''}</span>
       </button>`).join('')}
     </div></section>`).join('');
 }
@@ -631,7 +631,7 @@ function sekmeleriCiz(){
   $('sekmeler').innerHTML = S.acik.map(kod => {
     const u = uygBul(kod); if (!u) return '';
     return `<div class="sekme ${kod===S.aktif?'aktif':''}" role="tab" data-kod="${kacis(kod)}" style="--renk:${kacis(u.renk)}" title="${kacis(u.ad)}">
-      <span class="s-ikon">${kacis(u.ikon)}</span><span class="s-ad">${kacis(u.ad)}</span>
+      <span class="s-ikon">${kacis(u.ikon)}</span><span class="s-isim">${kacis(u.ad)}</span>
       <button class="kapat" title="Kapat" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>`;
   }).join('');
