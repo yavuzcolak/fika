@@ -112,6 +112,8 @@
 
   #cerceveler{flex:1;position:relative;min-height:0}
   .cerceve{position:absolute;inset:0;background:var(--icerik)}
+  /* arkada hazırlanan modül: görünmez ama gerçek boyutunda çizilir */
+  .cerceve.gizli.hazir{display:block !important;visibility:hidden;pointer-events:none}
   .cerceve iframe{width:100%;height:100%;border:0;display:block;background:transparent}
   .yukleme{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
   .cerceve.yuklendi .yukleme{display:none}
@@ -480,10 +482,12 @@ function oturumKur(v){
   $('giris').classList.add('gizli');
   $('uyg').classList.remove('gizli');
   ekraniCiz();
+  onHazirla();
 }
 
 function cikis(mesaj){
   Object.keys(cerceveler).forEach(k => { cerceveler[k].remove(); delete cerceveler[k]; });
+  Object.keys(hazirlar).forEach(k => { delete hazirlar[k]; });
   S.token=''; S.kisi=null; S.uyg=[]; S.acik=[]; S.aktif=null;
   O.sil('fm_token'); O.sil('fm_menu');
   document.body.classList.remove('menu-acik');
@@ -546,6 +550,7 @@ async function menuyuYenile(){
     menuyuUygula(v);
     // Yetkisi kalkan uygulamaların sekmelerini kapat
     S.acik.filter(k => !uygBul(k)).forEach(k => sekmeKapat(k, true));
+    Object.keys(hazirlar).filter(k => !uygBul(k)).forEach(k => { if (cerceveler[k]){ cerceveler[k].remove(); delete cerceveler[k]; } delete hazirlar[k]; });
     ekraniCiz();
   }catch(err){
     if (String(err.message).indexOf('OTURUM_GEREKLI') >= 0) cikis('Oturum süresi doldu, tekrar giriş yapın.');
@@ -664,8 +669,37 @@ function cerceveAl(kod){
   return kap;
 }
 
+/* ---------- ÖN HAZIRLIK ----------
+   Girişten sonra bu cihazda en çok açılan 2 modül arkada yüklenir; tıklanınca beklenmez.
+   Hazırlanan sayfa ON_OMUR'dan eskiyse kullanılmaz, taze açılır. Telefonda (mobil veri) çalışmaz. */
+const ON_OMUR = 10*60*1000, ON_ADET = 2;
+const hazirlar = {};   // kod -> hazırlanma zamanı
+function onHazirla(){
+  if (mobil()) return;
+  const say = H.json('fm_kullanim', {});
+  const liste = S.uyg.filter(u => say[u.kod] > 0).sort((a,b) => say[b.kod]-say[a.kod]).slice(0, ON_ADET);
+  liste.forEach((u, i) => setTimeout(() => {
+    if (!S.token || cerceveler[u.kod] || !uygBul(u.kod)) return;
+    cerceveAl(u.kod).classList.add('hazir'); hazirlar[u.kod] = Date.now();
+  }, 800 + i*2500));
+}
+function kullanimSay(kod){
+  const say = H.json('fm_kullanim', {});
+  say[kod] = (say[kod] || 0) + 1;
+  // eski alışkanlıklar zamanla sönsün
+  if (say[kod] > 60) Object.keys(say).forEach(k => { say[k] = Math.floor(say[k]/2); });
+  H.yaz('fm_kullanim', JSON.stringify(say));
+}
+function hazirDenetle(kod){
+  const t = hazirlar[kod]; if (!t) return;
+  delete hazirlar[kod];
+  if (cerceveler[kod]) cerceveler[kod].classList.remove('hazir');
+  if (Date.now() - t > ON_OMUR && cerceveler[kod]){ cerceveler[kod].remove(); delete cerceveler[kod]; }
+}
+
 function uygulamaAc(kod){
   if (!uygBul(kod)) return;
+  if (!S.acik.includes(kod)){ kullanimSay(kod); hazirDenetle(kod); }
   if (!S.acik.includes(kod)) S.acik.push(kod);
   sekmeSec(kod);
   if (mobil()) document.body.classList.remove('menu-acik');
